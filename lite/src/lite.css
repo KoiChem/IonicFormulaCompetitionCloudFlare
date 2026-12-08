@@ -23,3 +23,29 @@ main.home-shell{min-height:100dvh;place-items:center;padding:24px}
 .teacher-invite-field{min-width:0}
 .teacher-note-field{flex:1 1 180px}
 .teacher-invite-row .teacher-add-action{flex:none;margin-left:auto}
+
+main.play-active.deferred-review {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  box-sizing: border-box;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+.deferred-review > .panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  gap: 8px;
+}
+.deferred-review .review-question-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+.deferred-review > .panel > :is(h1, p, .review-submit) { margin-block: 0; }
+.deferred-review .review-submit { flex-shrink: 0; width: 100%; }
+
+.deferred-review .review-edit-label { display: block; margin-top: 6px; text-decoration: underline; }

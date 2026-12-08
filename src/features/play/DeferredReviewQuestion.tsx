@@ -17,11 +17,12 @@ function ReviewAnswer({ value }: { value: unknown }) {
   return <Formula value={entry.tokens.join("")} charge={entry.charge ? entry.charge.magnitude * (entry.charge.sign === "+" ? 1 : -1) : null}/>;
 }
 
-export function DeferredReviewQuestion({ number, prompt, fields, disabled, onSelect }: {
+export function DeferredReviewQuestion({ number, prompt, fields, disabled, onSelect, showEditLabel }: {
   number: number;
   prompt: QuestionPrompt;
   fields: readonly ReviewField[];
   disabled: boolean;
+  showEditLabel?: boolean;
   onSelect(): void;
 }) {
   const questionNumber = String(number).replace(/[0-9]/g, digit => String.fromCharCode(digit.charCodeAt(0) + 0xfee0));
@@ -30,5 +31,6 @@ export function DeferredReviewQuestion({ number, prompt, fields, disabled, onSel
     <span className={`review-answer-block ${fields.every(field => isEmpty(field.value)) ? "is-empty" : ""}`}>
       {fields.map((field, index) => <span key={field.id} className="review-answer-line">{index === 0 ? "解答：" : field.id === "name" ? "名称：" : "組成式："}<ReviewAnswer value={field.value}/></span>)}
     </span>
+    {showEditLabel && <span className="review-edit-label">この問題へ</span>}
   </button>;
 }
