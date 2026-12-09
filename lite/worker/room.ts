@@ -205,7 +205,7 @@ export class LiteRoom extends DurableObject<LiteEnv> {
       if(changed||message.type==='hello')await this.schedule(room);
       this.send(ws,{type:'ack',requestId:message.requestId,state:this.snapshot(principal,message.type==='review'),...(verdict?{verdict}:{})});
       if(changed||joined)this.broadcastState(ws);
-      else if(progress)for(const host of this.ctx.getWebSockets())if(this.principal(host)?.role==='teacher')this.send(host,{type:'progress',participant:progress,serverNow:Date.now()});
+      else if(progress)for(const host of this.ctx.getWebSockets())if(this.principal(host)?.role==='teacher'||room.kind==='mate')this.send(host,{type:'progress',participant:progress,serverNow:Date.now()});
     } catch(error) {
       const e=error instanceof RoomError?error:new RoomError('invalid_message','送信内容を確認してください');
       const p=this.principal(ws);let state:Snapshot|undefined;try{if(p)state=this.snapshot(p);}catch{}
@@ -248,7 +248,7 @@ export class LiteRoom extends DurableObject<LiteEnv> {
     const state:Snapshot={serverNow:Date.now(),room:{kind:room.kind,code:room.code,state:room.state==='RUNNING'&&Date.now()<room.start_at!?'COUNTDOWN':room.state as Snapshot['room']['state'],settings,maxScore:questions.reduce((n,q)=>n+q.maxScore,0),participantCount:this.people().length,startAtMs:room.start_at,deadlineAtMs:room.deadline_at,expiresAtMs:room.expires_at,cutoffAtMs:room.ended_at,createdAtMs:room.created_at||room.expires_at-2*60*60*1000,endReason:room.end_reason}};
     if(principal.role==='teacher'&&room.kind==='class') {state.participants=this.people().map(p=>this.viewPerson(p,room));if(room.state==='FINISHED'){const ranking=this.rankings(room);state.results={ranking,averageCorrectCount:ranking.reduce((sum,p)=>sum+p.correctCount,0)/Math.max(1,ranking.length)};}}
     else {
-      const person=this.person(principal.id!)!;if(person.removed)throw new RoomError('participant_removed','ホストがロビーからあなたのエントリーを削除しました');state.own=this.viewPerson(person,room);if(principal.role==='teacher')state.participants=this.people().map(p=>this.viewPerson(p,room));
+      const person=this.person(principal.id!)!;if(person.removed)throw new RoomError('participant_removed','ホストがロビーからあなたのエントリーを削除しました');state.own=this.viewPerson(person,room);if(principal.role==='teacher'||room.kind==='mate')state.participants=this.people().map(p=>this.viewPerson(p,room));
       if(settings.gradingMode==='deferred'&&['RUNNING','COLLECTING'].includes(room.state)&&person.finished_at===null)state.deferred={questions:questions.map(q=>toPublicQuestion(q,{resolvedFieldIds:[]})),drafts:Object.fromEntries(this.sql.exec<AnswerRow>('SELECT * FROM answers WHERE participant_id=?',person.id).toArray().filter(a=>a.value).map(a=>[`${a.question_id}:${a.field_id}`,JSON.parse(a.value!)]))};
       if(includeReview&&room.state==='RUNNING'&&settings.gradingMode!=='deferred') {
         const answers=this.sql.exec<AnswerRow>('SELECT * FROM answers WHERE participant_id=?',person.id).toArray();

@@ -1,3 +1,4 @@
+import {MateProgress} from './MateProgress';
 import {useEffect,useRef,useState} from 'react';
 import {QuestionView} from '../../src/games/ionic-formula/client/QuestionView';
 import {FormulaKeyboard} from '../../src/games/ionic-formula/client/FormulaKeyboard';
@@ -33,7 +34,7 @@ export function Player({state,enabled,now,verdict,status,error,send}:Props){
   const waiting=Math.max(0,Math.ceil((state.room.startAtMs!-now)/1000));const remaining=Math.max(0,Math.ceil((state.room.deadlineAtMs!-now)/1000));const disabled=!enabled||waiting>0||remaining===0||storageFailed;
   const answerReady=field==='name'?!!draft.name.trim():!!draft.formula.tokens.length&&(settings.mode!=='ion'||!!draft.formula.charge);
   const submit=()=>{if(!q||disabled||!answerReady||composing.current||Date.now()-compositionEndedAt.current<80)return;void send({type:'answer',seq:state.own!.lastSeq+1,questionId:q.id,fieldId:field,value:field==='name'?draft.name:draft.formula}).catch(()=>{});};
-  const scorebar=<header className="scorebar"><span>{reviewing?'全解答確認':`第${(q?.ordinal??0)+1}問 / 全${settings.questionCount}問`}</span><span>正解 {state.own!.correctCount} / {state.room.maxScore}</span><span>残り {String(Math.floor(remaining/60)).padStart(2,'0')}:{String(remaining%60).padStart(2,'0')}</span></header>;
+  const scorebar=<header className="scorebar"><span>{reviewing?'全解答確認':`第${(q?.ordinal??0)+1}問 / 全${settings.questionCount}問`}</span><span>正解 {state.own!.correctCount} / {state.room.maxScore}</span><span>残り {String(Math.floor(remaining/60)).padStart(2,'0')}:{String(remaining%60).padStart(2,'0')}</span><MateProgress snapshot={state}/></header>;
   const sync=<ParticipantSyncStatus text={storageFailed?'この端末への保存を確認できません。画面を閉じずにお待ちください':error||status} action={storageFailed?'保存を再試行':undefined} onAction={()=>updateDraft(draft)}/>;
   const feedback=<ImmediateVerdict verdict={verdict&&!verdict.passed?{attemptId:`${state.own!.lastSeq}`,correct:verdict.correct,questionNumber:verdict.questionNumber??(q?.ordinal??0)+1,fieldLabel:fieldLabel(verdict.fieldId,settings.mode),fullScore:state.own!.correctCount===state.room.maxScore}:null}/>;
   if(waiting>0)return <main className="countdown"><p>まもなく開始</p><strong>{waiting}</strong></main>;

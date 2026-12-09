@@ -1,3 +1,4 @@
+import {MateProgress} from './MateProgress';
 import {useEffect,useRef,useState} from 'react';
 import {QuestionView} from '../../src/games/ionic-formula/client/QuestionView';
 import {FormulaKeyboard} from '../../src/games/ionic-formula/client/FormulaKeyboard';
@@ -42,7 +43,7 @@ export function DeferredPlayer({state,enabled,now,status,editable,serverNow,send
   },[collecting,enabled]);
   const totalFields=questions.reduce((n,q)=>n+q.fields.length,0),filledFields=questions.reduce((n,q)=>n+q.fields.filter(f=>!empty(drafts[`${q.id}:${f.id}`])).length,0);
   const sync=<ParticipantSyncStatus text={storageFailed?'この端末への保存を確認できません。画面を閉じずにお待ちください':message||status} action={storageFailed?'保存を再試行':undefined} onAction={()=>persist()}/>;
-  const scorebar=<header className="scorebar"><span>{reviewing?'解答の確認':`第${q.ordinal+1}問 / 全${questions.length}問`}</span><span>入力済み {filledFields} / {totalFields}</span><span>残り {String(Math.floor(remaining/60)).padStart(2,'0')}:{String(remaining%60).padStart(2,'0')}</span></header>;
+  const scorebar=<header className="scorebar"><span>{reviewing?'解答の確認':`第${q.ordinal+1}問 / 全${questions.length}問`}</span><span>入力済み {filledFields} / {totalFields}</span><span>残り {String(Math.floor(remaining/60)).padStart(2,'0')}:{String(remaining%60).padStart(2,'0')}</span><MateProgress snapshot={state}/></header>;
   if(collecting||submitting)return <main className="page-shell"><section className="panel"><h1>記録を確認しています</h1>{sync}</section></main>;
   if(waiting>0)return <main className="countdown"><p>まもなく開始</p><strong>{waiting}</strong></main>;
   if(reviewing)return <main className="play-shell play-active deferred-review">{scorebar}{sync}<section className="panel"><h1>全解答確認</h1><p>各解答を確認し、必要なら問題へ戻って修正できます。</p><div className="review-question-list">{questions.map((item,index)=><DeferredReviewQuestion showEditLabel key={item.id} number={index+1} prompt={item.prompt} fields={item.fields.map(f=>({id:f.id,value:drafts[`${item.id}:${f.id}`]}))} disabled={!canEdit} onSelect={()=>{setReviewing(false);move(index);}}/>)}</div><p className="submit-note">{state.room.kind==='class'?'全員の提出完了前で、制限時間内なら差し戻して解答を修正できます。':'提出後は変更できません。'}</p><button className="primary-action review-submit" type="button" disabled={!enabled||!canEdit} onClick={()=>void submit()}>提出する</button></section></main>;

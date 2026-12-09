@@ -16,8 +16,7 @@
 .parade-light .parade-field { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 16px; height: auto; min-height: 240px; padding: 16px; box-sizing: border-box; }
 .parade-light .parade-person { position: static; }
 .parade-light .parade-person, .parade-light .parade-body, .parade-light .parade-leg { animation: none; }
-@media (prefers-reduced-motion: reduce) {
-  .parade-field { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 16px; height: auto; min-height: 240px; padding: 16px; box-sizing: border-box; }
-  .parade-person { position: static; }
-  .parade-person, .parade-body, .parade-leg { animation: none; }
-}
+
+.parade-person { animation-duration:var(--parade-duration)!important; }
+.parade-body { animation-duration:.6s!important; }
+.parade-leg { animation-duration:1.2s!important; }

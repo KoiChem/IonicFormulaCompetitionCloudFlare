@@ -2,7 +2,7 @@
 
 import { memo, useId, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { ParticipantState } from "../play/useRoomSync";
-import { effectiveRaceMotion, increasedRaceIds, isRaceGoal, raceCapacity, raceCount, raceFollowStart, raceProgress, raceRows, raceScale, raceVisibleRange, type RaceMode, type RaceMotionChoice, type RaceRow } from "./host-race-model";
+import {  increasedRaceIds, isRaceGoal, raceCapacity, raceCount, raceFollowStart, raceProgress, raceRows, raceScale, raceVisibleRange, type RaceMode, type RaceRow } from "./host-race-model";
 import { colorForRunner } from "./host-race-colors";
 
 export function Runner({ id, color = "#1763a6", goal, stopped, rest = false, dash = false }: { id: string; color?: string; goal: boolean; stopped: boolean; rest?: boolean; dash?: boolean }) {
@@ -44,10 +44,8 @@ export function Runner({ id, color = "#1763a6", goal, stopped, rest = false, das
 }
 
 export const HostRace = memo(function HostRace({ roomId, participants, mode, maxScore, questionCount = maxScore, active, waiting = false, pace, remainingText, interruptButton }: { roomId: string; participants: ParticipantState[]; mode: RaceMode; maxScore: number; questionCount?: number; active: boolean; waiting?: boolean; pace: 0 | 1 | 2 | 3; remainingText: string; interruptButton: ReactNode }) {
-  const motionKey = "ionic-formula-competition:race-motion:v1";
   const previous = useRef<string[]>([]);
-  const [motionChoice, setMotionChoice] = useState<RaceMotionChoice>("auto");
-  const light = effectiveRaceMotion(motionChoice, false) === "light";
+  const light = false;
   const [mounted, setMounted] = useState(false);
   const [fieldHeight, setFieldHeight] = useState(560);
   const [visibleIndex, setVisibleIndex] = useState(0);
@@ -85,13 +83,8 @@ export const HostRace = memo(function HostRace({ roomId, participants, mode, max
     return () => { observer?.disconnect(); window.visualViewport?.removeEventListener("resize", resize); window.removeEventListener("resize", resize); };
   }, []);
   useEffect(() => {
-    try { setMotionChoice(localStorage.getItem(motionKey) === "light" ? "light" : "normal"); } catch { setMotionChoice("normal"); }
     setMounted(true);
   }, []);
-  const chooseMotion = (choice: "normal" | "light") => {
-    setMotionChoice(choice);
-    try { localStorage.setItem(motionKey, choice); } catch { /* optional preference */ }
-  };
   useEffect(() => {
     const visibility = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", visibility);
@@ -170,7 +163,7 @@ export const HostRace = memo(function HostRace({ roomId, participants, mode, max
     </div>;
   };
   return <section className={`host-race race-pace-${pace} ${light ? "is-light" : ""} ${!mounted ? "is-initial" : ""}`} aria-label="参加者の進捗">
-    <div className="race-topbar"><div className="race-note"><span>表示 {total ? visibleIndex + 1 : 0}～{Math.min(total, visibleIndex + capacity)} / {total}人</span></div><div className="race-top-actions">{manual && <button type="button" className="race-follow-button" onClick={() => { autoTargetRef.current = ""; setManual(false); }}>手動表示中・自動追尾に戻る</button>}<span className="race-timer">残り <strong>{remainingText}</strong></span>{interruptButton}<span>表示：{light ? "軽量" : "通常"}</span><button className="race-motion-toggle" type="button" aria-pressed={light} title="軽量表示では棒人間と💤の動きが止まります" onClick={() => chooseMotion(light ? "normal" : "light")}>{light ? "通常表示にする" : "軽量表示にする"}</button></div></div>
+    <div className="race-topbar"><div className="race-note"><span>表示 {total ? visibleIndex + 1 : 0}～{Math.min(total, visibleIndex + capacity)} / {total}人</span></div><div className="race-top-actions">{manual && <button type="button" className="race-follow-button" onClick={() => { autoTargetRef.current = ""; setManual(false); }}>手動表示中・自動追尾に戻る</button>}<span className="race-timer">残り <strong>{remainingText}</strong></span>{interruptButton}</div></div>
     <div className="race-header"><span aria-hidden="true"/><span>START</span><span>GOAL</span></div>
     <div ref={fieldRef} className="race-field" tabIndex={0} aria-label="参加者の順位一覧。上下にスクロールできます" onScroll={onScroll} onWheel={markManual} onTouchMove={markManual} onPointerDown={event => { if (event.pointerType === "mouse") markManual(); }} onKeyDown={event => { if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) markManual(); }}>
       <div className="race-content" style={{ height: 20 + total * laneHeight }}>

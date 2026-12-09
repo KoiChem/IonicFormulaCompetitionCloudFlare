@@ -24,7 +24,7 @@ it('creates retry-safe anonymous mates with a playing host and four-seat limit',
  s=await host.request({type:'start'});expect(s.state.room.state).toBe('COUNTDOWN');expect(s.state.own).toBeDefined();
  const sql=await f.storage(room.code);await sql.exec('UPDATE room SET start_at=?,deadline_at=?',Date.now()-1000,Date.now()+60000);
  s=await host.request({type:'sync'});const q=s.state.question;expect((await host.request({type:'pass',seq:1,questionId:q.id,fieldId:q.fields[0].id})).type).toBe('ack');
- expect((await replacement.request({type:'sync'})).state.participants).toBeUndefined();
+ expect((await replacement.request({type:'sync'})).state.participants).toHaveLength(4);
  const finished=await host.request({type:'finish'});expect(finished.state.room.endReason).toBe('interrupted');expect(finished.state.results.own.id).toBe(room.participantId);expect(finished.state.results.questions).toHaveLength(5);
  const spoof=await f.connect(room.code);expect((await spoof.request({type:'hello',role:'teacher',token:room.token})).type).toBe('error');
  }finally{await f.runtime.dispose();}
